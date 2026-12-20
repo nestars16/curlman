@@ -1,9 +1,8 @@
-use http::Request;
 use nom::{
     branch::alt,
     bytes::complete::{escaped, is_not, tag, take, take_till, take_while, take_while1},
-    character::complete::{multispace0, multispace1, none_of, one_of},
-    combinator::{map, opt, recognize, value},
+    character::complete::{digit1, multispace0, multispace1, none_of, one_of},
+    combinator::{all_consuming, map, map_opt, opt, recognize, value},
     error::{context, Error, VerboseError},
     multi::{many0, many1},
     number::complete::recognize_float,
@@ -13,16 +12,40 @@ use nom::{
 
 use ratatui::style::Color;
 
-use crate::editor::colors::{EditorColorscheme, JsonOutputColorscheme};
 use crate::types::{
     CurlFlag, CurlFlagType, CurlmanIr, CurlmanToken, CurlmanTokenType, EditorParserState,
     RequestInfo, Span,
+};
+use crate::{
+    editor::colors::{EditorColorscheme, JsonOutputColorscheme},
+    types::RequestInfoBuilder,
 };
 
 use crate::error::parser;
 use crate::error::parser::{ErrorKind, ErrorStage};
 
 use url::Url;
+
+pub fn parse_data_urlencode_name_and_content(value: String) -> (Option<String>, String) {
+    let mut name: Option<String> = None;
+    let content: String;
+
+    if let Some(filename) = value.strip_prefix('@') {
+        content = std::fs::read_to_string(filename).unwrap_or_default();
+    } else if let Some((left, right)) = value.split_once('@') {
+        name = Some(left.to_string());
+        content = std::fs::read_to_string(right).unwrap_or_default();
+    } else if let Some(value) = value.strip_prefix('=') {
+        content = value.to_string();
+    } else if let Some((left, right)) = value.split_once('=') {
+        name = Some(left.to_string());
+        content = right.to_string();
+    } else {
+        content = value;
+    }
+
+    (name, content)
+}
 
 fn error_from_token(
     token: &CurlmanToken,
@@ -405,21 +428,23 @@ pub fn parse_tokens_into_ir(
     Ok(out)
 }
 
-pub fn parse_curlman_request(request_str: &str) -> Result<RequestInfo, parser::Error> {
+pub fn parse_curlman_request(request_str: &str) -> Result<RequestInfo, crate::error::Error> {
     let (_, tokens) =
         lex_curlman_request(request_str.into()).map_err(|err| error_from_nom(request_str, err))?;
     let ir_repr = parse_tokens_into_ir(&tokens)?;
 
-    let mut output = RequestInfo::default();
+    let mut output = RequestInfoBuilder::default();
 
     for ir_token in ir_repr {
-        ir_token
+        ir_token.modify_request_builder(&mut output);
     }
 
-    Ok(output)
+    Ok(output.build()?)
 }
 
-pub fn parse_curlman_request_file(file_contents: &str) -> Result<Vec<RequestInfo>, parser::Error> {
+pub fn parse_curlman_request_file(
+    file_contents: &str,
+) -> Result<Vec<RequestInfo>, crate::error::Error> {
     file_contents
         .split("===")
         .map(|r| parse_curlman_request(r))
@@ -719,6 +744,31 @@ struct JsonParser {
 
 fn decimal(input: &str) -> IResult<&str, &str> {
     recognize(many1(one_of("0123456789")))(input)
+}
+
+fn parse_limit_rate_nom(input: &str) -> IResult<&str, u64> {
+    map_opt(
+        pair(digit1::<&str, _>, opt(one_of("kKmMgGtTpP"))),
+        |(digits, suffix)| {
+            let speed = digits.parse::<u64>().ok()?;
+
+            let multiplier = match suffix {
+                Some('k') | Some('K') => 1024_u64,
+                Some('m') | Some('M') => 1024_u64.pow(2),
+                Some('g') | Some('G') => 1024_u64.pow(3),
+                Some('t') | Some('T') => 1024_u64.pow(4),
+                Some('p') | Some('P') => 1024_u64.pow(5),
+                None => 1_u64,
+                _ => unreachable!(),
+            };
+
+            speed.checked_mul(multiplier)
+        },
+    )(input)
+}
+
+pub fn parse_limit_rate_speed(input: &str) -> IResult<&str, u64> {
+    all_consuming(parse_limit_rate_nom)(input)
 }
 
 fn parse_json_editor_line<'a>(

@@ -16,7 +16,7 @@ use crate::{
     cursor_movements::{CursorMoveDirection, CursorMovement},
     editor::{
         self,
-        colors::{get_default_output_colorscheme, JsonOutputColorscheme},
+        colors::get_default_output_colorscheme,
         get_round_bordered_box,
         widget_common::{fit_tokens_into_editor, EditorInner},
         CurlmanWidget, InputListener, WidgetCommand,
@@ -24,7 +24,7 @@ use crate::{
     error::Error,
     keys,
     parser::{parse_request_json, JsonToken},
-    types::RequestInfo,
+    types::{RequestInfo, RequestPayload},
     AppState,
 };
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
@@ -140,51 +140,69 @@ impl RequestExecutor {
             return Err(Error::InvalidState("No request selected"));
         };
 
-        let Some(url) = req.url else {
-            return Err(Error::MissingUrl("The Request URL is missing"));
-        };
-
         self.output_headers.clear();
-        self.handle.url(&self.populate_request_url(url.as_str())?)?;
+        self.handle.reset();
+
+        self.handle
+            .url(&self.populate_request_url(req.url.as_str())?)?;
 
         let mut header_list = curl::easy::List::new();
+
         for value in req.headers {
             header_list.append(&value)?;
         }
 
-        self.handle.ssl_verify_peer(false)?;
-        self.handle.ssl_verify_host(false)?;
+        if let Some(username) = req.username {
+            let _ = self.handle.username(&username);
+        }
 
-        for flag in req.flags {}
+        if let Some(password) = req.password {
+            let _ = self.handle.password(&password);
+        }
+
+        for flag in req.flags {
+            flag.modify_curl_handle(&mut self.handle);
+        }
 
         self.handle.http_headers(header_list)?;
 
         match req.method {
-            Method::GET | Method::HEAD | Method::DELETE | Method::OPTIONS => {
-                match req.method {
-                    Method::GET => self.handle.get(true)?,
-                    Method::HEAD => self.handle.custom_request("HEAD")?,
-                    Method::OPTIONS => self.handle.custom_request("OPTIONS")?,
-                    Method::DELETE => self.handle.custom_request("DELETE")?,
-                    _ => {}
-                }
-                let mut transfer = self.handle.transfer();
-                transfer.header_function(|into| {
-                    match String::from_utf8_lossy(into).split_once(':') {
-                        Some((header_name, header_value)) => 'some_block: {
-                            let header_name_parse_res = header_name.parse::<HeaderName>();
-                            let Ok(header_name) = header_name_parse_res else {
-                                break 'some_block;
-                            };
+            Method::GET => self.handle.get(true)?,
+            Method::POST => self.handle.post(true)?,
+            Method::PUT => {
+                self.handle.put(true)?;
+                self.handle.upload(true)?
+            }
+            Method::HEAD => {
+                self.handle.custom_request("HEAD")?;
+                self.handle.nobody(true)?
+            }
+            Method::OPTIONS => self.handle.custom_request("OPTIONS")?,
+            Method::DELETE => self.handle.custom_request("DELETE")?,
+            Method::PATCH => self.handle.custom_request("PATCH")?,
+            _ => {}
+        }
 
-                            self.output_headers
-                                .insert(header_name, header_value.to_string());
-                        }
-                        None => {}
+        let mut transfer = self.handle.transfer();
+
+        transfer.header_function(|into| {
+            match String::from_utf8_lossy(into).split_once(':') {
+                Some((header_name, header_value)) => 'some_block: {
+                    let header_name_parse_res = header_name.parse::<HeaderName>();
+                    let Ok(header_name) = header_name_parse_res else {
+                        break 'some_block;
                     };
-                    true
-                })?;
 
+                    self.output_headers
+                        .insert(header_name, header_value.to_string());
+                }
+                None => {}
+            };
+            true
+        })?;
+
+        match req.method {
+            Method::GET | Method::HEAD | Method::DELETE | Method::OPTIONS => {
                 transfer.write_function(|data| {
                     self.output_data.extend_from_slice(data);
                     Ok(data.len())
@@ -193,36 +211,11 @@ impl RequestExecutor {
                 transfer.perform().map_err(|e| e.into())
             }
             Method::POST | Method::PATCH | Method::PUT => {
-                match req.method {
-                    Method::POST => self.handle.post(true)?,
-                    Method::PATCH => self.handle.custom_request("PATCH")?,
-                    Method::PUT => self.handle.put(true)?,
-                    _ => {}
-                }
-
-                let Some(body) = req.body else {
+                let RequestPayload::Raw(body) = req.body else {
                     return Err(Error::NoBody);
                 };
 
                 self.body_cursor = Some(Cursor::new(body));
-                let mut transfer = self.handle.transfer();
-
-                transfer.header_function(|into| {
-                    match String::from_utf8_lossy(into).split_once(':') {
-                        Some((header_name, header_value)) => 'some_block: {
-                            let header_name_parse_res = header_name.parse::<HeaderName>();
-
-                            let Ok(header_name) = header_name_parse_res else {
-                                break 'some_block;
-                            };
-
-                            self.output_headers
-                                .insert(header_name, header_value.to_string());
-                        }
-                        None => {}
-                    };
-                    true
-                })?;
 
                 transfer.read_function(|into| {
                     match self

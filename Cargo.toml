@@ -7,6 +7,7 @@ edition = "2021"
 arboard = "3.4.1"
 crossterm = "0.28.1"
 curl = { version = "0.4.47" , default-features = false}
+curl-sys = "0.4.85"
 gapbuf = "0.1.4"
 http = "1.1.0"
 jq-sys = "0.2.2"

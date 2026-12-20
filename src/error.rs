@@ -1,12 +1,19 @@
 #[derive(Debug)]
 pub enum Error {
     UnsupportedMethod(String),
-    MissingUrl(&'static str),
+    MissingUrl,
     UnknownVar(String),
     Curl(curl::Error),
     NoBody,
     Io(std::io::Error),
     InvalidState(&'static str),
+    Parser(parser::Error),
+}
+
+impl From<parser::Error> for Error {
+    fn from(value: parser::Error) -> Self {
+        Self::Parser(value)
+    }
 }
 
 pub mod parser {
@@ -63,7 +70,7 @@ impl ToString for Error {
             Error::UnsupportedMethod(method) => {
                 format!("Unsupported Method:\n{method}")
             }
-            Error::MissingUrl(text) => text.to_string(),
+            Error::MissingUrl => "Missing request URL".to_string(),
             Error::Curl(error) => {
                 format!("cURL error:\n{}", error.to_string())
             }
@@ -77,6 +84,7 @@ impl ToString for Error {
             Error::UnknownVar(var) => {
                 format!("Unset Variable:\n{var}")
             }
+            Error::Parser(error) => format!("Error parsing request: {error:?}"),
         }
     }
 }
