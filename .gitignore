@@ -3,3 +3,6 @@
 /libs
 error.log
 /jq
+
+.curlman.json
+.curlman.lock

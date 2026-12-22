@@ -1,0 +1,287 @@
+abstract-unix-socket _ arg warn
+no-alpn _
+alt-svc _ arg warn
+anyauth _
+append a warn
+aws-sigv4 _ arg
+basic _
+no-buffer N warn
+ca-native _
+cacert _ arg
+capath _ arg
+cert E arg
+cert-status _
+cert-type _ arg
+ciphers _ arg
+no-clobber _ warn
+compressed _
+compressed-ssh _ warn
+config K arg warn
+connect-timeout _ arg
+connect-to _ arg
+continue-at C arg
+cookie b arg
+cookie-jar c arg
+create-dirs _ warn
+create-file-mode _ arg warn
+crlf _ warn
+crlfile _ arg
+curves _ arg
+data d arg
+data-ascii _ arg
+data-binary _ arg
+data-raw _ arg
+data-urlencode _ arg
+delegation _ arg warn
+digest _
+disable q warn
+disable-eprt _ warn
+disable-epsv _ warn
+disallow-username-in-url _
+dns-interface _ arg
+dns-ipv4-addr _ arg
+dns-ipv6-addr _ arg
+dns-servers _ arg warn
+doh-cert-status _
+doh-insecure _
+doh-url _ arg
+dump-ca-embed _ warn
+dump-header D arg
+ech _ arg warn
+egd-file _ arg warn
+engine _ arg warn
+eprt _ warn
+epsv _ warn
+etag-compare _ arg warn
+etag-save _ arg warn
+expect100-timeout _ arg
+fail f
+fail-early _ warn
+fail-with-body _ warn
+false-start _ warn
+follow _
+form F arg
+form-escape _ warn
+form-string _ arg
+ftp-account _ arg warn
+ftp-alternative-to-user _ arg warn
+ftp-create-dirs _ warn
+ftp-method _ arg warn
+ftp-pasv _ warn
+ftp-port P arg warn
+ftp-pret _ warn
+ftp-skip-pasv-ip _ warn
+ftp-ssl _ warn
+ftp-ssl-ccc _ warn
+ftp-ssl-ccc-mode _ arg warn
+ftp-ssl-control _ warn
+ftp-ssl-reqd _ warn
+get G
+globoff g warn
+happy-eyeballs-timeout-ms _ arg
+haproxy-clientip _ arg
+haproxy-protocol _
+head I
+header H arg
+help h warn
+hostpubmd5 _ arg warn
+hostpubsha256 _ arg warn
+hsts _ arg warn
+http0.9 _
+http1.0 0
+http1.1 _
+http2 _
+http2-prior-knowledge _
+http3 _
+http3-only _ warn
+httpsig-algo _ arg warn
+httpsig-headers _ arg warn
+httpsig-key _ arg warn
+httpsig-keyid _ arg warn
+ignore-content-length _
+include _
+insecure k
+interface _ arg
+ip-tos _ arg warn
+ipfs-gateway _ arg warn
+ipv4 4
+ipv6 6
+json _ arg
+junk-session-cookies j
+no-keepalive _
+keepalive-cnt _ arg
+keepalive-time _ arg
+key _ arg
+key-type _ arg
+knownhosts _ arg warn
+krb _ arg warn
+krb4 _ arg warn
+libcurl _ arg warn
+limit-rate _ arg
+list-only l warn
+local-port _ arg
+location L
+location-trusted _
+login-options _ arg
+mail-auth _ arg warn
+mail-from _ arg warn
+mail-rcpt _ arg warn
+mail-rcpt-allowfails _ warn
+manual M warn
+max-filesize _ arg
+max-redirs _ arg
+max-time m arg
+metalink _ warn
+mptcp _ warn
+negotiate _
+netrc n warn
+netrc-file _ arg warn
+netrc-optional _ warn
+next : warn
+noproxy _ arg
+npn _ warn
+ntlm _
+ntlm-wb _ warn
+oauth2-bearer _ arg
+out-null _ warn
+output o arg
+output-dir _ arg warn
+parallel Z warn
+parallel-immediate _ warn
+parallel-max _ arg warn
+parallel-max-host _ arg warn
+pass _ arg
+path-as-is _
+pinnedpubkey _ arg
+post301 _
+post302 _
+post303 _
+preproxy _ arg warn
+progress-bar # warn
+no-progress-meter _
+proto _ arg warn
+proto-default _ arg warn
+proto-redir _ arg warn
+proxy x arg
+proxy-anyauth _
+proxy-basic _
+proxy-ca-native _ warn
+proxy-cacert _ arg
+proxy-capath _ arg
+proxy-cert _ arg
+proxy-cert-type _ arg
+proxy-ciphers _ arg
+proxy-crlfile _ arg
+proxy-digest _
+proxy-header _ arg
+proxy-http2 _ warn
+proxy-http3 _ warn
+proxy-insecure _
+proxy-key _ arg
+proxy-key-type _ arg
+proxy-negotiate _
+proxy-ntlm _
+proxy-pass _ arg
+proxy-pinnedpubkey _ arg warn
+proxy-service-name _ arg
+proxy-ssl-allow-beast _ warn
+proxy-ssl-auto-client-cert _ warn
+proxy-tls13-ciphers _ arg
+proxy-tlsauthtype _ arg warn
+proxy-tlspassword _ arg warn
+proxy-tlsuser _ arg warn
+proxy-tlsv1 _
+proxy-user U arg
+proxy1.0 _ arg
+proxytunnel p
+pubkey _ arg warn
+quote Q arg warn
+random-file _ arg warn
+range r arg
+rate _ arg warn
+raw _
+referer e arg
+remote-header-name J warn
+remote-name O
+remote-name-all _ warn
+remote-time R warn
+remove-on-error _ warn
+request X arg
+request-target _ arg
+resolve _ arg
+retry _ arg warn
+retry-all-errors _ warn
+retry-connrefused _ warn
+retry-delay _ arg warn
+retry-max-time _ arg warn
+sasl-authzid _ arg
+sasl-ir _
+service-name _ arg
+no-sessionid _
+show-error S
+show-headers i
+sigalgs _ arg
+silent s
+skip-existing _ warn
+socks4 _ arg
+socks4a _ arg
+socks5 _ arg
+socks5-basic _ warn
+socks5-gssapi _ warn
+socks5-gssapi-nec _ warn
+socks5-gssapi-service _ arg warn
+socks5-hostname _ arg
+speed-limit Y arg
+speed-time y arg
+ssl _ warn
+ssl-allow-beast _
+ssl-auto-client-cert _
+ssl-no-revoke _
+ssl-reqd _ warn
+ssl-revoke-best-effort _
+ssl-sessions _ arg warn
+sslv2 2 warn
+sslv3 3 warn
+stderr _ arg warn
+styled-output _ warn
+suppress-connect-headers _ warn
+tcp-fastopen _
+tcp-nodelay _
+telnet-option t arg warn
+test-duphandle _ warn
+test-event _ warn
+tftp-blksize _ arg warn
+tftp-no-options _ warn
+time-cond z arg warn
+tls-earlydata _ warn
+tls-max _ arg
+tls13-ciphers _ arg
+tlsauthtype _ arg warn
+tlspassword _ arg warn
+tlsuser _ arg warn
+tlsv1 1
+tlsv1.0 _
+tlsv1.1 _
+tlsv1.2 _
+tlsv1.3 _
+tr-encoding _
+trace _ arg warn
+trace-ascii _ arg warn
+trace-config _ arg warn
+trace-ids _ warn
+trace-time _ warn
+unix-socket _ arg
+upload-file T arg
+upload-flags _ arg warn
+url _ arg
+url-query _ arg
+use-ascii B warn
+user u arg
+user-agent A arg
+variable _ arg warn
+verbose v
+version V warn
+vlan-priority _ arg warn
+wdebug _ warn
+write-out w arg warn
+xattr _ warn
